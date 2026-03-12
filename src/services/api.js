@@ -17,7 +17,13 @@ api.interceptors.response.use(
       import('../store/authStore').then(({ default: useAuthStore }) => {
         useAuthStore.getState().logout()
       })
-      window.location.href = '/login'
+      
+      // Jangan hard-redirect jika endpoint yang gagal adalah cek sesi (/api/user)
+      // karena ini wajar (user guest yang buka Home page).
+      // Hanya redirect jika 401 berasal dari endpoint auth-protected lainnya (movie/watchlist).
+      if (error.config.url !== '/api/user' && window.location.pathname !== '/login') {
+        window.location.href = '/login'
+      }
     }
     return Promise.reject(error)
   }
